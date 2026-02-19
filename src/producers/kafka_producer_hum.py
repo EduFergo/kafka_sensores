@@ -14,6 +14,7 @@ def main():
     try:
         while True:
             hora += 1
+            dia = hora // 24
             h_dia = hora % 24
             
             # Lógica: +10% si es de noche (18h a 06h)
@@ -26,7 +27,7 @@ def main():
             }
             
             if enviar_mensaje(prod, conf["topic"], lectura):
-                print(f"✅ S{id_s} | {hum}% | Hora Simulada: {h_dia:02d}:00")
+                print(f"✅ S{id_s}   |   {hum}%    |   Día: {dia}   |   Hora : {h_dia:02d}:00")
             time.sleep(1)
     except KeyboardInterrupt:
         prod.close()

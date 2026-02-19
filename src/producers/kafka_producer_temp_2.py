@@ -14,6 +14,9 @@ def main():
     try:
         while True:
             hora += 1
+            dia = hora // 24
+            h_dia = hora % 24
+
             # Lógica: Base + solo ruido (sin tendencia)
             temp = round(conf["base"] + random.uniform(-0.4, 0.4), 2)
             
@@ -23,7 +26,7 @@ def main():
             }
             
             if enviar_mensaje(prod, conf["topic"], lectura):
-                print(f"✅ S{id_s} | {temp}°C | Hora: {hora}")
+                 print(f"✅ S{id_s}   |   {temp}°C   |   Día: {dia}   |   Hora: {h_dia}:00")
             time.sleep(1)
     except KeyboardInterrupt:
         prod.close()
