@@ -21,13 +21,15 @@ def main():
             temp = round(conf["base"] + random.uniform(-0.4, 0.4), 2)
             
             lectura = {
-                "sensor_id": id_s, "temperature": temp, "location": conf["location"],
+                "sensor_id": id_s, 
+                "temperature": temp, 
+                "location": conf["location"],
                 "timestamp": timestamp_simulado(hora)
             }
             
             if enviar_mensaje(prod, conf["topic"], lectura):
                  print(f"✅ S{id_s}   |   {temp}°C   |   Día: {dia}   |   Hora: {h_dia}:00")
-            time.sleep(1)
+            time.sleep(0.5)
     except KeyboardInterrupt:
         prod.close()
 

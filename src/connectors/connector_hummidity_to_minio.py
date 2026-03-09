@@ -9,7 +9,7 @@ import json
 import time
 
 CONNECT_URL = "http://localhost:8083"
-CONNECTOR_NAME = "humidity-s3-sink-connector"
+CONNECTOR_NAME = "humidity-s3-sink-connector-partitioned"
 
 connector_config = {
     "name": CONNECTOR_NAME,
@@ -17,29 +17,28 @@ connector_config = {
         "connector.class": "io.confluent.connect.s3.S3SinkConnector",
         "tasks.max": "1",
         "topics": "humidity-sensors",
-
-        # Storage
-        "storage.class": "io.confluent.connect.s3.storage.S3Storage",
-
-        # MinIO configuration
         "s3.bucket.name": "humidity-data",
         "s3.region": "us-east-1",
         "store.url": "http://minio:9000",
-
-        # Format → CSV
-        "format.class": "io.confluent.connect.s3.format.csv.CsvFormat",
-
-        "flush.size": "10",
-        "rotate.interval.ms": "60000",
-
-        # 🚫 No partitioning
-        "partitioner.class": "io.confluent.connect.storage.partitioner.DefaultPartitioner",
-
-        # Schema settings
-        "schema.compatibility": "NONE",
-        "key.converter": "org.apache.kafka.connect.storage.StringConverter",
+        "storage.class": "io.confluent.connect.s3.storage.S3Storage",
+        "format.class": "io.confluent.connect.s3.format.json.JsonFormat",
         "value.converter": "org.apache.kafka.connect.json.JsonConverter",
-        "value.converter.schemas.enable": "false"
+        "value.converter.schemas.enable": "false",
+        "key.converter": "org.apache.kafka.connect.storage.StringConverter",
+        "flush.size": "1",
+        
+        # --- NUEVA CONFIGURACIÓN DE PARTICIONADO POR TIEMPO ---
+        "partitioner.class": "io.confluent.connect.storage.partitioner.TimeBasedPartitioner",
+        # Formato de carpetas compatible con Spark (Hive Style)
+        "path.format": "'year'=YYYY/'month'=MM/'day'=dd/'hour'=HH",
+        # Usamos el reloj del sistema para decidir en qué carpeta cae el dato
+        "timestamp.extractor": "Wallclock",
+        "partition.duration.ms": "3600000", # 1 hora por carpeta
+        "timezone": "UTC",
+        "locale": "en-US",
+        # ------------------------------------------------------
+        
+        "schema.compatibility": "NONE"
     }
 }
 

@@ -22,13 +22,15 @@ def main():
             hum = round(conf["base"] + inc + random.uniform(-2.0, 2.0), 2)
             
             lectura = {
-                "sensor_id": id_s, "humidity": hum, "location": conf["location"],
+                "sensor_id": id_s, 
+                "humidity": hum, 
+                "location": conf["location"],
                 "timestamp": timestamp_simulado(hora)
             }
             
             if enviar_mensaje(prod, conf["topic"], lectura):
                 print(f"✅ S{id_s}   |   {hum}%    |   Día: {dia}   |   Hora : {h_dia:02d}:00")
-            time.sleep(1)
+            time.sleep(0.5)
     except KeyboardInterrupt:
         prod.close()
 

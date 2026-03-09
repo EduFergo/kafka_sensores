@@ -13,21 +13,24 @@ def main():
     hora = 0
     try:
         while True:
-            hora += 1
             dia = hora // 24
             h_dia = hora % 24
 
             # Lógica: Base + aumento gradual + ruido
-            temp = round(conf["base"] + (0.5 * hora) + random.uniform(-0.3, 0.3), 2)
+            temp = round(conf["base"] + (0.5 * h_dia) + random.uniform(-0.3, 0.3), 2)
             
             lectura = {
-                "sensor_id": id_s, "temperature": temp, "location": conf["location"],
+                "sensor_id": id_s, 
+                "temperature": temp, 
+                "location": conf["location"],
                 "timestamp": timestamp_simulado(hora)
             }
             
             if enviar_mensaje(prod, conf["topic"], lectura):
                 print(f"✅ S{id_s}   |   {temp}°C   |   Día: {dia}   |   Hora: {h_dia}:00")
-            time.sleep(1)
+
+            hora += 1
+            time.sleep(0.5)
     except KeyboardInterrupt:
         prod.close()
 

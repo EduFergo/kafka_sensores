@@ -10,48 +10,36 @@ import json
 import time
 
 CONNECT_URL = "http://localhost:8083"
-CONNECTOR_NAME = "temperature-s3-sink-connector"
+CONNECTOR_NAME = "temperature-s3-sink-connector-partitioned"
 
 connector_config = {
     "name": CONNECTOR_NAME,
     "config": {
         "connector.class": "io.confluent.connect.s3.S3SinkConnector",
         "tasks.max": "1",
-        "topics": "temperature-readings",
-
-        # Storage
-        "storage.class": "io.confluent.connect.s3.storage.S3Storage",
-
-        # MinIO configuration
+        "topics": "temperature-sensors",
         "s3.bucket.name": "temperature-data",
         "s3.region": "us-east-1",
         "store.url": "http://minio:9000",
-
-        # Format → JSON
+        "storage.class": "io.confluent.connect.s3.storage.S3Storage",
         "format.class": "io.confluent.connect.s3.format.json.JsonFormat",
-
-        "flush.size": "10",
-        "rotate.interval.ms": "60000",
-
-        # 🔥 Time-based partitioning by hour
+        "value.converter": "org.apache.kafka.connect.json.JsonConverter",
+        "value.converter.schemas.enable": "false",
+        "key.converter": "org.apache.kafka.connect.storage.StringConverter",
+        "flush.size": "1",
+        
+        # --- CONFIGURACIÓN DE PARTICIONADO POR TIEMPO ---
         "partitioner.class": "io.confluent.connect.storage.partitioner.TimeBasedPartitioner",
         "path.format": "'year'=YYYY/'month'=MM/'day'=dd/'hour'=HH",
-        "locale": "en",
+        "timestamp.extractor": "Wallclock",
+        "partition.duration.ms": "3600000",
         "timezone": "UTC",
-        "partition.duration.ms": "3600000",  # 1 hour
-
-        # Timestamp extraction
-        "timestamp.extractor": "Record",
-        "timestamp.field": "timestamp",
-
-        # Schema settings
-        "schema.compatibility": "NONE",
-        "key.converter": "org.apache.kafka.connect.storage.StringConverter",
-        "value.converter": "org.apache.kafka.connect.json.JsonConverter",
-        "value.converter.schemas.enable": "false"
+        "locale": "en-US",
+        # ------------------------------------------------
+        
+        "schema.compatibility": "NONE"
     }
 }
-
 
 def wait_for_connect():
     print("Waiting for Kafka Connect...")
